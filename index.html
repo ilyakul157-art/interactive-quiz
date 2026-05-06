@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Интерактивный тест</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .quiz-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .status {
+            text-align: right;
+            font-size: 0.9rem;
+            color: #777;
+            margin-bottom: 20px;
+        }
+        .question {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #555;
+            font-weight: bold;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .option {
+            background: #f0f0f0;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .option:hover {
+            background: #e0e0e0;
+            transform: scale(1.01);
+        }
+        .option.selected {
+            background: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+        .next-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            transition: 0.2s;
+        }
+        .next-btn:hover {
+            background: #5a67d8;
+        }
+        #restartBtn {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+        @media (max-width: 600px) {
+            .quiz-container { padding: 20px; }
+            h1 { font-size: 1.5rem; }
+            .question { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <h1>Основы программирования и веб-технологий</h1>
+    <div class="status" id="status">Вопрос 1 из 10</div>
+    <div id="quiz"></div>
+    <div id="result"></div>
+    <button id="restartBtn" style="display: none;">Пройти заново</button>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "Что означает аббревиатура HTML?",
+            options: ["Hyper Text Markup Language", "High Tech Modern Language", "Hyper Transfer Markup Language", "Home Tool Markup Language"],
+            correct: 0
+        },
+        {
+            question: "Какой тег используется для создания ссылки в HTML?",
+            options: ["&lt;a&gt;", "&lt;link&gt;", "&lt;href&gt;", "&lt;url&gt;"],
+            correct: 0
+        },
+        {
+            question: "Какое расширение имеют файлы JavaScript?",
+            options: [".html", ".css", ".js", ".java"],
+            correct: 2
+        },
+        {
+            question: "Какой символ используется для обозначения класса в CSS?",
+            options: ["#", ".", "*", "&"],
+            correct: 1
+        },
+        {
+            question: "Как называется язык, который отвечает за внешний вид веб-страницы?",
+            options: ["HTML", "CSS", "JavaScript", "Python"],
+            correct: 1
+        },
+        {
+            question: "Какой HTML-тег используется для вставки изображения?",
+            options: ["&lt;img&gt;", "&lt;image&gt;", "&lt;pic&gt;", "&lt;photo&gt;"],
+            correct: 0
+        },
+        {
+            question: "Что такое переменная в программировании?",
+            options: ["Контейнер для хранения данных", "Тип данных", "Функция", "Цикл"],
+            correct: 0
+        },
+        {
+            question: "Какой оператор используется для сравнения 'равно' в JavaScript?",
+            options: ["=", "==", "===", "&"],
+            correct: 1
+        },
+        {
+            question: "Для чего используется CSS?",
+            options: ["Для структуры страницы", "Для стилизации и оформления", "Для логики и интерактива", "Для работы с базой данных"],
+            correct: 1
+        },
+        {
+            question: "Какой тег HTML используется для создания ненумерованного списка?",
+            options: ["&lt;ol&gt;", "&lt;li&gt;", "&lt;ul&gt;", "&lt;list&gt;"],
+            correct: 2
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedAnswerIndex = null;
+
+    function updateStatus() {
+        document.getElementById("status").innerText = `Вопрос ${currentQuestionIndex + 1} из ${quizData.length}`;
+    }
+
+    function loadQuestion() {
+        selectedAnswerIndex = null;
+        updateStatus();
+
+        if (currentQuestionIndex < quizData.length) {
+            const q = quizData[currentQuestionIndex];
+            let html = `<div class="question">${q.question}</div>`;
+            html += `<div class="options">`;
+            q.options.forEach((opt, idx) => {
+                html += `<div class="option" data-idx="${idx}">${opt}</div>`;
+            });
+            html += `</div>`;
+            html += `<button class="next-btn" id="nextBtn">Далее</button>`;
+            
+            document.getElementById("quiz").innerHTML = html;
+            document.getElementById("result").innerHTML = "";
+            document.getElementById("restartBtn").style.display = "none";
+            
+            const optionDivs = document.querySelectorAll(".option");
+            optionDivs.forEach(opt => {
+                opt.addEventListener("click", (e) => {
+                    document.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+                    e.currentTarget.classList.add("selected");
+                    selectedAnswerIndex = parseInt(e.currentTarget.dataset.idx);
+                });
+            });
+            
+            document.getElementById("nextBtn").addEventListener("click", () => {
+                if (selectedAnswerIndex !== null) {
+                    if (selectedAnswerIndex === quizData[currentQuestionIndex].correct) {
+                        score++;
+                    }
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < quizData.length) {
+                        loadQuestion();
+                    } else {
+                        showResult();
+                    }
+                } else {
+                    alert("Пожалуйста, выберите ответ!");
+                }
+            });
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz").innerHTML = `<div class="question">Вы ответили правильно на ${score} из ${quizData.length} вопросов.</div>`;
+        document.getElementById("restartBtn").style.display = "block";
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        selectedAnswerIndex = null;
+        document.getElementById("restartBtn").style.display = "none";
+        loadQuestion();
+    }
+
+    document.getElementById("restartBtn").addEventListener("click", restartQuiz);
+    loadQuestion();
+</script>
+</body>
+</html>
